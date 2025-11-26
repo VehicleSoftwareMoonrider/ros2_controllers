@@ -38,6 +38,7 @@
 #include "geometry_msgs/msg/twist_stamped.hpp"
 #include "nav_msgs/msg/odometry.hpp"
 #include "tf2_msgs/msg/tf_message.hpp"
+#include "std_msgs/msg/bool.hpp"
 
 #include "steering_controllers_library/steering_controllers_library_parameters.hpp"
 #include "steering_controllers_library/steering_odometry.hpp"
@@ -103,6 +104,8 @@ protected:
   realtime_tools::RealtimeBuffer<std::shared_ptr<ControllerTwistReferenceMsg>> input_ref_;
   rclcpp::Duration ref_timeout_ = rclcpp::Duration::from_seconds(0.0);  // 0ms
 
+  rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr autonomous_subscriber_bool_ = nullptr;
+
   using ControllerStatePublisherOdom = realtime_tools::RealtimePublisher<ControllerStateMsgOdom>;
   using ControllerStatePublisherTf = realtime_tools::RealtimePublisher<ControllerStateMsgTf>;
 
@@ -140,11 +143,18 @@ protected:
   std::vector<std::string> rear_wheels_state_names_;
   std::vector<std::string> front_wheels_state_names_;
 
+  bool automode_ = false;
+  double autonomous_cmd_ = 0.0;
+
 private:
   // callback for topic interface
   STEERING_CONTROLLERS__VISIBILITY_LOCAL void reference_callback(
     const std::shared_ptr<ControllerTwistReferenceMsg> msg);
   void reference_callback_unstamped(const std::shared_ptr<geometry_msgs::msg::Twist> msg);
+
+  // callback for topic interface
+  STEERING_CONTROLLERS__VISIBILITY_LOCAL void autonomous_callback(
+    const std::shared_ptr<std_msgs::msg::Bool> msg);
 };
 
 }  // namespace steering_controllers_library
