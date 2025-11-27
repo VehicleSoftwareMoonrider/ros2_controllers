@@ -395,11 +395,6 @@ SteeringControllersLibrary::on_export_reference_interfaces()
       get_node()->get_name(), std::string("angular/") + hardware_interface::HW_IF_VELOCITY,
       &reference_interfaces_[1]));
 
-  reference_interfaces.push_back(
-    hardware_interface::CommandInterface(
-      get_node()->get_name(), std::string("traction/") + std::string("autonomous"),
-      &reference_interfaces_[2])); 
-
   return reference_interfaces;
 }
 
@@ -444,7 +439,6 @@ controller_interface::return_type SteeringControllersLibrary::update_and_write_c
       reference_interfaces_[1] = current_ref->twist.angular.z;
     }
   }
-  reference_interfaces_[2] = autonomous_cmd_;
 
   update_odometry(period);
 
@@ -491,8 +485,8 @@ controller_interface::return_type SteeringControllersLibrary::update_and_write_c
         }
       }
     }
-    command_interfaces_[1].set_value(
-      timeout ? 0.0 : reference_interfaces_[2]     
+    command_interfaces_[2].set_value(
+      timeout ? 0.0 : autonomous_cmd_     
     );
   }
 
@@ -573,7 +567,6 @@ controller_interface::return_type SteeringControllersLibrary::update_and_write_c
 
   reference_interfaces_[0] = std::numeric_limits<double>::quiet_NaN();
   reference_interfaces_[1] = std::numeric_limits<double>::quiet_NaN();
-  reference_interfaces_[2] = std::numeric_limits<double>::quiet_NaN();
 
   return controller_interface::return_type::OK;
 }
